@@ -59,6 +59,9 @@ const lockDir = ".tasks.json.lock"
 
 func loadTasks() ([]Task, error) {
 	file, err := os.ReadFile(taskFile)
+	if errors.Is(err, os.ErrNotExist) {
+		return []Task{}, nil
+	}
 	if err != nil {
 		return nil, fmt.Errorf("خطا در خواندن فایل: %w", err)
 	}

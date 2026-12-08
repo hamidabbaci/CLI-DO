@@ -51,3 +51,20 @@ func TestBrokenFilePreserved(t *testing.T) {
 		}
 	}
 }
+
+func TestFirstRun(t *testing.T) {
+	useTempDir(t)
+	if err := run([]string{"list"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(taskFile); !os.IsNotExist(err) {
+		t.Fatal("listing an empty directory should leave it empty")
+	}
+	if err := run([]string{"add", "first task"}); err != nil {
+		t.Fatal(err)
+	}
+	tasks, err := loadTasks()
+	if err != nil || len(tasks) != 1 || tasks[0].ID != 1 || tasks[0].Title != "first task" {
+		t.Fatalf("first add: tasks=%v, err=%v", tasks, err)
+	}
+}
